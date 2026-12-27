@@ -64,31 +64,18 @@ class Source:
                 collection_type, first_date_string, second_date_string = (
                     matches.groups()
                 )
-                try:
-                    first_date = datetime.strptime(
-                        first_date_string, "%A %d %B %Y"
-                    ).date()
-                except ValueError:
-                    first_date = datetime.strptime(
-                        first_date_string, "%A %d %b %Y"
-                    ).date()
-                try:
-                    second_date = datetime.strptime(
-                        second_date_string.strip(), "%A %d %B %Y"
-                    ).date()
-                except ValueError:
-                    second_date = datetime.strptime(
-                        second_date_string.strip(), "%A %d %b %Y"
-                    ).date()
+                first_date = self._parse_date(first_date_string)
+                second_date = self._parse_date(second_date_string)
 
-                entries.append(
-                    Collection(
-                        date=first_date,
-                        t=collection_type.capitalize(),
-                        icon=ICON_MAP.get(collection_type.capitalize()),
+                if first_date is not None:
+                    entries.append(
+                        Collection(
+                            date=first_date,
+                            t=collection_type.capitalize(),
+                            icon=ICON_MAP.get(collection_type.capitalize()),
+                        )
                     )
-                )
-                if second_date != first_date:
+                if second_date is not None and second_date != first_date:
                     entries.append(
                         Collection(
                             date=second_date,
@@ -102,3 +89,16 @@ class Source:
             )
 
         return entries
+
+    def _parse_date(self, date_string):
+        try:
+            return datetime.strptime(
+                date_string.strip(), "%A %d %B %Y"
+            ).date()
+        except ValueError:
+            try:
+                return datetime.strptime(
+                    date_string.strip(), "%A %d %b %Y"
+                ).date()
+            except ValueError:
+                return None
